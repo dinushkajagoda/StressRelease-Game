@@ -2,20 +2,76 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body{margin:0;height:100vh;overflow:hidden;background:#8fd175;font-size:50px;touch-action:manipulation}
-div{position:absolute}
-#p{left:45%;top:60%;transition:all 1s linear}
+body{margin:0;font-family:sans-serif}
+#g{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-select:none;background:linear-gradient(#8ecdf5 0 35%,#6fae4a 35%)}
+#g div{position:absolute}
+.e{font-size:50px}
+#road{left:0;right:0;top:62%;height:90px;background:#b5855a}
+#shop{right:4%;top:22%;width:210px;height:190px}
+#roof{left:-10px;width:230px;height:55px;background:#9c4a2f;clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
+#wall{left:5px;top:55px;width:200px;height:135px;background:#e8d3a2}
+#sign{left:40px;top:62px;padding:3px 12px;background:#245c36;color:#fff;border-radius:4px}
+#fruit{left:12px;top:95px;font-size:26px}
+#counter{left:5px;top:150px;width:200px;height:40px;background:#6b4226}
+#m{right:12%;top:36%;transition:all 1.5s}
+#p{left:15%;top:64%;transition:all 1.5s linear}
+#talk{left:5%;right:5%;bottom:40px;background:#fff;border-radius:16px;padding:14px;text-align:center;display:none}
+button{font-size:18px;padding:12px 18px;margin-top:10px;border:0;border-radius:10px;background:#245c36;color:#fff}
 </style>
-<body>
-<div style="left:10%;top:15%">🛖</div>
-<div style="left:70%;top:25%">🌴</div>
-<div style="left:15%;top:75%">🌾🌾🌾</div>
-<div style="left:65%;top:55%">🐃</div>
-<div id="p">🚶</div>
+<div id="g">
+  <div class="e" style="left:5%;top:25%">🌴</div>
+  <div class="e" style="left:24%;top:30%">🛖</div>
+  <div id="road"></div>
+  <div id="shop">
+    <div id="roof"></div><div id="wall"></div>
+    <div id="sign">ගමේ කඩේ</div>
+    <div id="fruit">🍌🍌</div>
+    <div id="counter"></div>
+  </div>
+  <div id="m" class="e">👨🏽</div>
+  <div id="p" class="e">🚶</div>
+  <div id="talk"><div id="t" style="position:static"></div><button id="btn"></button></div>
+</div>
 <script>
-onpointerdown = e => {
-  p.style.left = e.clientX - 25 + "px";
-  p.style.top = e.clientY - 30 + "px";
-};
+let busy = false;
+function say(text, label, action) {
+  talk.style.display = "block";
+  t.textContent = text;
+  btn.style.display = label ? "inline-block" : "none";
+  btn.textContent = label;
+  btn.onclick = action;
+}
+function walk(x, y) {
+  p.style.scale = x > p.offsetLeft ? "-1 1" : "1 1";
+  p.style.left = x + "px";
+  p.style.top = y + "px";
+}
+g.addEventListener("pointerdown", e => {
+  if (busy || talk.contains(e.target)) return;
+  talk.style.display = "none";
+  if (shop.contains(e.target) || e.target === m) {
+    busy = true;
+    walk(shop.offsetLeft + 30, shop.offsetTop + 200);
+    setTimeout(() => say("මුදලාලි: එන්න මහත්තයා, මොනවද ඕන?", "තේ එකක් හදන්න", order), 1500);
+  } else {
+    walk(e.clientX - 25, Math.max(e.clientY - 30, innerHeight * 0.55));
+  }
+});
+function order() {
+  say("මුදලාලි: හරි, පොඩ්ඩක් ඉන්න... 🫖♨️", "");
+  setTimeout(() => {
+    m.textContent = "👨🏽☕";
+    m.style.left = p.offsetLeft + 45 + "px";
+    m.style.top = p.offsetTop + "px";
+    say("මුදලාලි: මෙන්න උණු උණු තේ එක!", "තේ බොන්න ☕", drink);
+  }, 3000);
+}
+function drink() {
+  m.textContent = "👨🏽";
+  m.style.left = m.style.top = "";
+  say("ආහ්... නියම තේ එකක්! 😌", "හරි", () => {
+    talk.style.display = "none";
+    busy = false;
+  });
+}
 </script>
-</body>
