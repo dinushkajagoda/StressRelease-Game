@@ -1,7 +1,21 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<body style="text-align:center;background:#8fd175">
-<h1>🌴 මගේ ගම</h1>
-<p style="font-size:60px">🛖 🐃 🌾</p>
+<style>
+body{margin:0;height:100vh;overflow:hidden;background:#8fd175;font-size:50px;touch-action:manipulation}
+div{position:absolute}
+#p{left:45%;top:60%;transition:all 1s linear}
+</style>
+<body>
+<div style="left:10%;top:15%">🛖</div>
+<div style="left:70%;top:25%">🌴</div>
+<div style="left:15%;top:75%">🌾🌾🌾</div>
+<div style="left:65%;top:55%">🐃</div>
+<div id="p">🚶</div>
+<script>
+onclick = e => {
+  p.style.left = e.clientX - 25 + "px";
+  p.style.top = e.clientY - 30 + "px";
+};
+</script>
 </body>
