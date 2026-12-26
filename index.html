@@ -2,76 +2,180 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body{margin:0;font-family:sans-serif}
-#g{position:fixed;inset:0;overflow:hidden;touch-action:none;-webkit-user-select:none;background:linear-gradient(#8ecdf5 0 35%,#6fae4a 35%)}
-#g div{position:absolute}
-.e{font-size:50px}
-#road{left:0;right:0;top:62%;height:90px;background:#b5855a}
-#shop{right:4%;top:22%;width:210px;height:190px}
-#roof{left:-10px;width:230px;height:55px;background:#9c4a2f;clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
-#wall{left:5px;top:55px;width:200px;height:135px;background:#e8d3a2}
-#sign{left:40px;top:62px;padding:3px 12px;background:#245c36;color:#fff;border-radius:4px}
-#fruit{left:12px;top:95px;font-size:26px}
-#counter{left:5px;top:150px;width:200px;height:40px;background:#6b4226}
-#m{right:12%;top:36%;transition:all 1.5s}
-#p{left:15%;top:64%;transition:all 1.5s linear}
-#talk{left:5%;right:5%;bottom:40px;background:#fff;border-radius:16px;padding:14px;text-align:center;display:none}
-button{font-size:18px;padding:12px 18px;margin-top:10px;border:0;border-radius:10px;background:#245c36;color:#fff}
+body{margin:0;overflow:hidden;font-family:sans-serif}
+canvas{display:block;touch-action:none}
+#talk{position:fixed;left:5%;right:5%;bottom:30px;background:#fff;border-radius:16px;padding:14px;text-align:center;display:none}
+button{display:block;margin:10px auto 0;font-size:18px;padding:12px 18px;border:0;border-radius:10px;background:#245c36;color:#fff}
 </style>
-<div id="g">
-  <div class="e" style="left:5%;top:25%">🌴</div>
-  <div class="e" style="left:24%;top:30%">🛖</div>
-  <div id="road"></div>
-  <div id="shop">
-    <div id="roof"></div><div id="wall"></div>
-    <div id="sign">ගමේ කඩේ</div>
-    <div id="fruit">🍌🍌</div>
-    <div id="counter"></div>
-  </div>
-  <div id="m" class="e">👨🏽</div>
-  <div id="p" class="e">🚶</div>
-  <div id="talk"><div id="t" style="position:static"></div><button id="btn"></button></div>
-</div>
+<div id="talk"><span id="t"></span><button id="btn"></button></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
+const T = THREE, scene = new T.Scene();
+scene.background = new T.Color(0x9bd3f5);
+scene.fog = new T.Fog(0x9bd3f5, 20, 50);
+const cam = new T.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 100);
+const R = new T.WebGLRenderer({antialias: true});
+R.setPixelRatio(Math.min(devicePixelRatio, 2));
+R.setSize(innerWidth, innerHeight);
+R.shadowMap.enabled = true;
+document.body.appendChild(R.domElement);
+scene.add(new T.HemisphereLight(0xffffff, 0x557744, 0.8));
+const sun = new T.DirectionalLight(0xfff0d0, 0.8);
+sun.position.set(8, 12, 6); sun.castShadow = true;
+Object.assign(sun.shadow.camera, {left: -20, right: 20, top: 20, bottom: -20});
+scene.add(sun);
+
+function mesh(geo, color, x, y, z, parent = scene) {
+  const m = new T.Mesh(geo, new T.MeshLambertMaterial({color}));
+  m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+const box = (w, h, d) => new T.BoxGeometry(w, h, d);
+const cyl = (a, b, h, s = 10) => new T.CylinderGeometry(a, b, h, s);
+const ball = r => new T.SphereGeometry(r, 16, 12);
+
+mesh(box(60, 1, 60), 0x5f9e42, 0, -0.5, 0);
+mesh(box(60, 0.02, 3.5), 0xb5774a, 0, 0.01, 0.5);
+
+[[-8,-6],[-4,-10],[11,-7],[-10,4],[9,6],[2,-12]].forEach(([x, z]) => {
+  mesh(cyl(0.15, 0.3, 5), 0x8a6238, x, 2.5, z);
+  for (let i = 0; i < 7; i++) {
+    const g = new T.Group();
+    g.position.set(x, 5, z); g.rotation.y = i * 0.9;
+    mesh(box(0.5, 0.05, 2.4), 0x2f7d32, 0, -0.2, 1.1, g).rotation.x = 0.35;
+    scene.add(g);
+  }
+});
+[[-6,-5],[-11,-2]].forEach(([x, z]) => {
+  mesh(box(3, 2, 3), 0xc9955c, x, 1, z);
+  mesh(new T.ConeGeometry(2.8, 1.6, 4), 0x8b7a45, x, 2.8, z).rotation.y = Math.PI / 4;
+});
+
+const shop = new T.Group(); scene.add(shop);
+mesh(box(5, 3, 0.2), 0xe8d3a2, 6, 1.5, -6.5, shop);
+mesh(box(0.2, 3, 2.5), 0xdcc48e, 3.5, 1.5, -5.3, shop);
+mesh(box(5.8, 0.25, 3.8), 0x9c4a2f, 6, 3.2, -5.2, shop).rotation.x = 0.12;
+mesh(box(4, 1, 0.6), 0x6b4226, 6, 0.5, -3.9, shop);
+for (let i = 0; i < 6; i++) mesh(ball(0.14), 0xf2d13a, 4.2 + i * 0.18, 2.3, -4, shop);
+const c = document.createElement("canvas");
+c.width = 512; c.height = 128;
+const x2 = c.getContext("2d");
+x2.fillStyle = "#245c36"; x2.fillRect(0, 0, 512, 128);
+x2.fillStyle = "#fff"; x2.font = "bold 70px sans-serif"; x2.textAlign = "center";
+x2.fillText("ගමේ කඩේ", 256, 90);
+const sign = new T.Mesh(new T.PlaneGeometry(3, 0.75), new T.MeshBasicMaterial({map: new T.CanvasTexture(c)}));
+sign.position.set(6, 2.8, -3.2); shop.add(sign);
+
+function person(shirt, lower, x, z) {
+  const g = new T.Group(); g.position.set(x, 0, z); scene.add(g);
+  const skin = 0xa8714a;
+  mesh(cyl(0.3, 0.25, 0.8), shirt, 0, 1.25, 0, g);
+  mesh(ball(0.25), skin, 0, 1.95, 0, g);
+  mesh(ball(0.26), 0x151515, 0, 2.05, -0.05, g);
+  const limb = (px, py, color, len) => {
+    const j = new T.Group(); j.position.set(px, py, 0); g.add(j);
+    mesh(cyl(0.11, 0.09, len), color, 0, -len / 2, 0, j);
+    return j;
+  };
+  g.limbs = [limb(-0.15, 0.85, lower, 0.85), limb(0.15, 0.85, lower, 0.85),
+             limb(0.4, 1.6, skin, 0.7), limb(-0.4, 1.6, skin, 0.7)];
+  g.path = [];
+  return g;
+}
+const me = person(0x2d6cdf, 0x333344, 0, 1);
+const boss = person(0xffffff, 0x7a2f8f, 6, -5);
+const cup = mesh(cyl(0.12, 0.09, 0.22), 0xd9822b, 0, 1.3, 0.45, boss);
+cup.visible = false;
+
+function go(who, points, done) {
+  who.path = points.map(([x, z]) => new T.Vector3(x, 0, z));
+  who.done = done;
+}
+function move(who, dt, time) {
+  const next = who.path[0];
+  let swing = 0;
+  if (next) {
+    const d = next.clone().sub(who.position), step = 3 * dt;
+    who.rotation.y = Math.atan2(d.x, d.z);
+    if (d.length() <= step) {
+      who.position.copy(next); who.path.shift();
+      if (!who.path.length && who.done) { const f = who.done; who.done = null; f(); }
+    } else {
+      who.position.add(d.setLength(step));
+      swing = Math.sin(time * 9) * 0.6;
+    }
+  }
+  who.limbs.forEach((l, i) => l.rotation.x = i % 2 ? -swing : swing);
+}
+
+const audio = new (window.AudioContext || window.webkitAudioContext)();
+const voices = {};
+["v1", "v2"].forEach(n => fetch(n + ".m4a")
+  .then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+  .then(a => audio.decodeAudioData(a))
+  .then(b => voices[n] = b).catch(() => {}));
+function play(n) {
+  if (!voices[n]) return;
+  const s = audio.createBufferSource();
+  s.buffer = voices[n]; s.connect(audio.destination); s.start();
+}
+
 let busy = false;
 function say(text, label, action) {
   talk.style.display = "block";
   t.textContent = text;
-  btn.style.display = label ? "inline-block" : "none";
+  btn.style.display = label ? "block" : "none";
   btn.textContent = label;
-  btn.onclick = action;
+  btn.onclick = () => { audio.resume(); action(); };
 }
-function walk(x, y) {
-  p.style.scale = x > p.offsetLeft ? "-1 1" : "1 1";
-  p.style.left = x + "px";
-  p.style.top = y + "px";
-}
-g.addEventListener("pointerdown", e => {
-  if (busy || talk.contains(e.target)) return;
+const ray = new T.Raycaster();
+R.domElement.addEventListener("pointerdown", e => {
+  audio.resume();
+  if (busy) return;
   talk.style.display = "none";
-  if (shop.contains(e.target) || e.target === m) {
+  ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam);
+  if (ray.intersectObjects([shop, boss], true).length) {
     busy = true;
-    walk(shop.offsetLeft + 30, shop.offsetTop + 200);
-    setTimeout(() => say("මුදලාලි: එන්න මහත්තයා, මොනවද ඕන?", "තේ එකක් හදන්න", order), 1500);
+    go(me, [[6, -2]], () => {
+      me.rotation.y = Math.PI; boss.rotation.y = 0;
+      play("v1");
+      say("මුදලාලි: එන්න මහත්තයා, මොනවද ඕන?", "තේ එකක් හදන්න", order);
+    });
   } else {
-    walk(e.clientX - 25, Math.max(e.clientY - 30, innerHeight * 0.55));
+    const hit = new T.Vector3();
+    if (ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), hit))
+      go(me, [[T.MathUtils.clamp(hit.x, -20, 20), T.MathUtils.clamp(hit.z, -3, 15)]]);
   }
 });
 function order() {
-  say("මුදලාලි: හරි, පොඩ්ඩක් ඉන්න... 🫖♨️", "");
+  say("මුදලාලි: හරි, පොඩ්ඩක් ඉන්න... ♨️", "");
   setTimeout(() => {
-    m.textContent = "👨🏽☕";
-    m.style.left = p.offsetLeft + 45 + "px";
-    m.style.top = p.offsetTop + "px";
-    say("මුදලාලි: මෙන්න උණු උණු තේ එක!", "තේ බොන්න ☕", drink);
-  }, 3000);
+    cup.visible = true;
+    go(boss, [[8.8, -5], [8.8, -3], [6.9, -2]], () => {
+      boss.rotation.y = -Math.PI / 2;
+      play("v2");
+      say("මුදලාලි: මෙන්න උණු උණු තේ එක!", "තේ බොන්න ☕", drink);
+    });
+  }, 2500);
 }
 function drink() {
-  m.textContent = "👨🏽";
-  m.style.left = m.style.top = "";
-  say("ආහ්... නියම තේ එකක්! 😌", "හරි", () => {
-    talk.style.display = "none";
-    busy = false;
-  });
+  cup.visible = false;
+  go(boss, [[8.8, -3], [8.8, -5], [6, -5]], () => boss.rotation.y = 0);
+  say("ආහ්... නියම තේ එකක්! 😌", "හරි", () => { talk.style.display = "none"; busy = false; });
 }
+
+const clock = new T.Clock();
+R.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05), time = clock.elapsedTime;
+  move(me, dt, time); move(boss, dt, time);
+  cam.position.set(me.position.x, 4.5, me.position.z + 8);
+  cam.lookAt(me.position.x, 1, me.position.z - 2);
+  R.render(scene, cam);
+});
+onresize = () => {
+  cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
+  R.setSize(innerWidth, innerHeight);
+};
 </script>
